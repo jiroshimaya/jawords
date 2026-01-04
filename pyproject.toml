@@ -3,9 +3,14 @@ name = "jawords"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
+authors = [
+    { name = "shimajiroxyz", email = "shimajiroxyz@users.noreply.github.com" }
+]
 requires-python = ">=3.12"
 dependencies = [
-    "editdistance>=0.8.1",
-    "jamorasep>=0.0.1",
-    "mecab-python3>=1.0.12",
+    "kanasim>=0.0.4",
 ]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
