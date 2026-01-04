@@ -3,19 +3,11 @@ from __future__ import annotations
 import argparse
 from typing import Sequence
 
-from similarity_search import (
-    RankedResult,
-    format_results,
-    load_nouns,
-    rank_by_edit_distance,
-    rank_with_jaccard_prefilter,
-)
+from similarity_search import RankedResult, format_results, load_nouns, rank_by_edit_distance
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Compare brute-force and Jaccard-filtered edit-distance search."
-    )
+    parser = argparse.ArgumentParser(description="Search similar nouns by kana edit distance.")
     parser.add_argument("target", help="検索対象の単語")
     parser.add_argument(
         "--csv-path",
@@ -27,12 +19,6 @@ def parse_args() -> argparse.Namespace:
         type=int,
         default=100,
         help="取得する上位件数 (default: 100)",
-    )
-    parser.add_argument(
-        "--filter-size",
-        type=int,
-        default=1000,
-        help="Jaccardフィルタで残す候補数 (default: 1000)",
     )
     parser.add_argument(
         "--preview",
@@ -59,42 +45,8 @@ def main() -> None:
     brute_elapsed, brute_results = rank_by_edit_distance(
         args.target, nouns, top_n=args.top
     )
-    jaccard_elapsed, jaccard_results, filtered = rank_with_jaccard_prefilter(
-        args.target,
-        nouns,
-        filter_size=args.filter_size,
-        top_n=args.top,
-    )
 
     print_results("愚直 (全件で編集距離)", brute_elapsed, brute_results, args.preview)
-    print_results(
-        f"Jaccardフィルタ→編集距離 (候補{filtered}件)",
-        jaccard_elapsed,
-        jaccard_results,
-        args.preview,
-    )
-
-    brute_set = {result.surface for result in brute_results}
-    jaccard_set = {result.surface for result in jaccard_results}
-    overlap = brute_set & jaccard_set
-    prefix_match = 0
-    for brute_result, jaccard_result in zip(brute_results, jaccard_results):
-        if brute_result.surface == jaccard_result.surface:
-            prefix_match += 1
-        else:
-            break
-    comparable = min(len(brute_results), len(jaccard_results))
-    print("\n[比較まとめ]")
-    print(f"  愚直法: {brute_elapsed:.3f}s, Jaccard法: {jaccard_elapsed:.3f}s")
-    print(
-        f"  トップ{args.top}のうち共通 {len(overlap)} 件 ( {len(overlap) / max(1, len(brute_set)) * 100:.1f}% )"
-    )
-    if comparable:
-        print(
-            f"  順位一致: トップ{prefix_match}件まで一致 (比較対象 {comparable}件)"
-        )
-    else:
-        print("  順位一致: 比較対象なし")
 
 
 if __name__ == "__main__":
