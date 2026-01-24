@@ -20,14 +20,16 @@ print("=== ビームサーチ母音マッチングテスト ===\n")
 
 # テストケース
 test_cases = [
-    ("こんにちは", "oiia", "今日"),  # 「今日」で始める
-    ("ありがとう", "aiaou", ""),  # 空から始める
+    ("こんにちは", "oiia", "今日", ""),  # 「今日」で始める
+    ("ありがとう", "aiaou", "", ""),  # 空から始める
+    ("ありがとう", "aiaou", "", "今日は"),  # contextを使って文脈を与える
 ]
 
-for original_text, target_vowels, initial_text in test_cases:
+for original_text, target_vowels, initial_text, context_text in test_cases:
     print(f"元のテキスト: {original_text}")
     print(f"目標母音パターン: {target_vowels}")
     print(f"初期テキスト: '{initial_text}'")
+    print(f"文脈テキスト: '{context_text}'")
     print(f"ビームサーチを実行中...\n")
     
     try:
@@ -36,6 +38,7 @@ for original_text, target_vowels, initial_text in test_cases:
             beam_width=20,  # 5から20に増やして探索範囲を拡大
             max_length=20,
             initial_text=initial_text,
+            context=context_text,
             max_candidates_per_beam=50,  # 20から50に増やして候補を増やす
         )
         

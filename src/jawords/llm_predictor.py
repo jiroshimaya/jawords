@@ -229,6 +229,7 @@ def beam_search_vowel_matching(
     model_name: str = "rinna/japanese-gpt2-medium",
     device: str | None = None,
     initial_text: str = "",
+    context: str = "",
     max_candidates_per_beam: int = 200,  # 各ビームで探索する候補数を制限
 ) -> list[BeamCandidate]:
     """
@@ -240,7 +241,8 @@ def beam_search_vowel_matching(
         max_length: 生成する最大文字数
         model_name: 使用するHugging Faceモデル名
         device: 実行デバイス（None の場合は自動検出）
-        initial_text: 初期テキスト（文脈）
+        initial_text: 初期テキスト（出力の一部として母音パターンにカウントされる）
+        context: 文脈テキスト（出力には含まれず、母音パターンにもカウントされない）
         max_candidates_per_beam: 各ビームで探索するトークン候補数
         
     Returns:
@@ -305,13 +307,14 @@ def beam_search_vowel_matching(
                 continue
             
             # 現在のテキストから次のトークンを予測
-            # 空のテキストの場合は特別な処理
+            # contextとbeam.textを結合してLLMに入力
             logger.debug(f"  Tokenizing input...")
-            if not beam.text:
-                # BOS トークンを使用
+            input_text = context + beam.text
+            if not input_text:
+                # 完全に空の場合はBOSトークンを使用
                 inputs = tokenizer("", return_tensors="pt").to(device)
             else:
-                inputs = tokenizer(beam.text, return_tensors="pt").to(device)
+                inputs = tokenizer(input_text, return_tensors="pt").to(device)
             
             logger.debug(f"  Running model inference...")
             with torch.no_grad():
