@@ -26,8 +26,11 @@ Git worktreeを利用したブランチ管理のエキスパート
 4. mainブランチが最新状態か確認
    - `git pull origin main` で最新の状態に更新
 
-5. devブランチをmainにマージ
-   - `git merge dev` でdevブランチの変更をマージ
+5. 現在のブランチをmainにマージ
+   - 現在のブランチ名を取得: `git branch --show-current`
+   - マージコミットメッセージを自動生成してマージ
+   - `git merge <branch> --no-edit` でデフォルトメッセージを使用
+   - または `git merge <branch> -m "Merge <branch> into main"` でカスタムメッセージを指定
    - コンフリクトが発生した場合は解決
 
 6. マージ結果をリモートにプッシュ
@@ -47,19 +50,24 @@ git status
 # 2. worktree一覧確認
 git worktree list
 
-# 3. mainのworktreeに移動(パスは実際のworktreeパスに置き換え)
+# 3. 元のブランチ名を保存
+BRANCH_NAME=$(git branch --show-current)
+
+# 4. mainのworktreeに移動(パスは実際のworktreeパスに置き換え)
 cd /path/to/main-worktree
 
-# 4. mainを最新に更新
+# 5. mainを最新に更新
 git pull origin main
 
-# 5. devをマージ
-git merge dev
+# 6. ブランチをマージ(エディタを開かずに自動コミット)
+git merge $BRANCH_NAME --no-edit
+# または、カスタムメッセージを指定する場合:
+# git merge $BRANCH_NAME -m "Merge $BRANCH_NAME into main"
 
-# 6. リモートにプッシュ
+# 7. リモートにプッシュ
 git push origin main
 
-# 7. 元の場所に戻る
+# 8. 元の場所に戻る
 cd -
 ```
 
@@ -68,4 +76,6 @@ cd -
 - worktreeが存在しない場合は、先に `git worktree add <path> main` で作成する必要があります
 - マージコンフリクトが発生した場合は、手動で解決してから `git commit` でマージを完了させてください
 - Fast-forwardマージが可能な場合は自動的に実行されます
+- `--no-edit` オプションを使用することで、エディタを開かずにデフォルトのマージメッセージを使用します
+- より詳細なメッセージを指定したい場合は `-m` オプションでカスタムメッセージを指定できます
 
