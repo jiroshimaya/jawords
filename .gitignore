@@ -9,6 +9,9 @@ wheels/
 # Virtual environments
 .venv
 
+# Local data and models
+local/
+
 unidic_dict/
 unidic-cwj-*.zip
 .DS_Store
