@@ -32,8 +32,8 @@ worktreeとして作成されているmainブランチの最新変更を、現�
    - コンフリクトが発生した場合は解決
 
 6. リモートにプッシュ（オプション）
-   - マージの場合: `git push origin <current-branch>`
-   - リベースの場合: `git push origin <current-branch> --force-with-lease`（履歴を書き換えるため）
+   - マージの場合: `git push origin <ブランチ名>`
+   - リベースの場合: `git push origin <ブランチ名> --force-with-lease`（履歴を書き換えるため）
 
 ## Expected Output
 
@@ -46,23 +46,20 @@ git status
 # 2. worktree一覧確認
 git worktree list
 
-# 3. ブランチ名を保存
-BRANCH_NAME=$(git branch --show-current)
-
-# 4. mainのworktreeに移動
+# 3. mainのworktreeに移動
 cd /path/to/main-worktree
 
-# 5. mainを最新に更新
+# 4. mainを最新に更新
 git pull origin main
 
-# 6. 元のブランチに戻る
+# 5. 元のブランチに戻る
 cd -
 
-# 7. mainの変更をマージ
+# 6. mainの変更をマージ
 git merge main --no-edit
 
-# 8. リモートにプッシュ
-git push origin $BRANCH_NAME
+# 7. リモートにプッシュ
+git push origin <branch-name>
 ```
 
 ### リベース方式（履歴をクリーンに保ちたい場合）
@@ -74,23 +71,20 @@ git status
 # 2. worktree一覧確認
 git worktree list
 
-# 3. ブランチ名を保存
-BRANCH_NAME=$(git branch --show-current)
-
-# 4. mainのworktreeに移動
+# 3. mainのworktreeに移動
 cd /path/to/main-worktree
 
-# 5. mainを最新に更新
+# 4. mainを最新に更新
 git pull origin main
 
-# 6. 元のブランチに戻る
+# 5. 元のブランチに戻る
 cd -
 
-# 7. mainの上にリベース
+# 6. mainの上にリベース
 git rebase main
 
-# 8. リモートにプッシュ（履歴を書き換えるため --force-with-lease を使用）
-git push origin $BRANCH_NAME --force-with-lease
+# 7. リモートにプッシュ（履歴を書き換えるため --force-with-lease を使用）
+git push origin <branch-name> --force-with-lease
 ```
 
 ## Notes
