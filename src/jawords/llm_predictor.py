@@ -331,9 +331,9 @@ def beam_search_vowel_matching(
                 generated_vowels = new_vowels[len(initial_vowels):]
                 
                 # 目標母音パターン（残り部分）の接頭辞と一致するかチェック
-                if remaining_vowels.startswith(generated_vowels):
+                if beam.remaining_vowels.startswith(generated_vowels):
                     # 残りの母音を計算
-                    new_remaining = remaining_vowels[len(generated_vowels):]
+                    new_remaining = beam.remaining_vowels[len(generated_vowels):]
                     
                     # 新しい候補を追加
                     new_score = beam.score + log_prob.item()
