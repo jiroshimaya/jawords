@@ -1,6 +1,6 @@
 [project]
 name = "jawords"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Add your description here"
 readme = "README.md"
 authors = [
@@ -8,9 +8,40 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "editdistance>=0.8.1",
+    "faiss-cpu>=1.13.2",
+    "fugashi>=1.5.2",
+    "jamorasep>=0.0.1",
     "kanasim>=0.0.4",
+    "langchain-community>=0.3.8",
+    "langchain-openai>=1.1.6",
+    "pandas>=2.0.0",
+    "protobuf>=3.20.0",
+    "pyopenjtalk-plus>=0.4.1.post7",
+    "sentencepiece>=0.1.99",
+    "torch>=2.0.0",
+    "transformers>=4.30.0",
+    "unidic-lite>=1.0.8",
 ]
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.build.targets.wheel]
+# TODO: 実際のプロジェクトでは "src/your_package_name" に更新してください
+packages = ["src/jawords"]  # テンプレート用の空パッケージ
+
+[tool.pytest.ini_options]
+# OpenMPライブラリの重複読み込み警告を抑制（FAISSとPyTorchの競合対策）
+env = [
+    "KMP_DUPLICATE_LIB_OK=TRUE"
+]
+
+[dependency-groups]
+dev = [
+    "pytest-env>=1.2.0",
+]
