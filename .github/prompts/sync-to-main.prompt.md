@@ -29,10 +29,7 @@ Git worktreeを利用したブランチ管理のエキスパート
    - `git merge <ブランチ名> --no-edit` でデフォルトメッセージを使用してマージ
    - コンフリクトが発生した場合は解決
 
-6. マージ結果をリモートにプッシュ
-   - `git push origin main` でリモートに反映
-
-7. 元のworktreeに戻る
+6. 元のworktreeに戻る
    - `cd -` で戻る
 
 ## Expected Output
