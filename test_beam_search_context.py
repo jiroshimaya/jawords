@@ -20,9 +20,9 @@ print("=== ビームサーチ（context付き）テスト ===\n")
 
 # contextを使ったテストケース
 original_text = "ありがとう"
-target_vowels = "aiaou"
+target_vowels = "aiao"
 initial_text = ""
-context_text = "今日は"
+context_text = "次の単語:"  # 漢字交じりのcontextに変更
 
 print(f"元のテキスト: {original_text}")
 print(f"目標母音パターン: {target_vowels}")
@@ -46,7 +46,7 @@ try:
     perfect_matches = [r for r in results if not r.remaining_vowels]
     if perfect_matches:
         print(f"完全一致した候補 ({len(perfect_matches)}個):")
-        for i, candidate in enumerate(perfect_matches[:10], 1):
+        for i, candidate in enumerate(perfect_matches, 1):
             kana = text_to_kana(candidate.text)
             vowels = kana_to_vowels(kana)
             print(f"  {i}. {candidate.text}")
