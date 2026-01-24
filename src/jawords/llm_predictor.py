@@ -338,6 +338,11 @@ def beam_search_vowel_matching(
                 if not token_text.strip():
                     continue
                 
+                # 記号のみのトークンをスキップ（母音を持たない文字）
+                # ひらがな、カタカナ、漢字、英数字を含まないトークンは除外
+                if not re.search(r'[ぁ-んァ-ヶー一-龠a-zA-Z0-9]', token_text):
+                    continue
+                
                 # 新しいテキスト
                 new_text = beam.text + token_text
                 

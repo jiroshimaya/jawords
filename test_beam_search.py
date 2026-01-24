@@ -33,10 +33,10 @@ for original_text, target_vowels, initial_text in test_cases:
     try:
         results = beam_search_vowel_matching(
             target_vowels=target_vowels,
-            beam_width=5,
+            beam_width=20,  # 5から20に増やして探索範囲を拡大
             max_length=20,
             initial_text=initial_text,
-            max_candidates_per_beam=20,  # 20に減らして現実的な速度に
+            max_candidates_per_beam=50,  # 20から50に増やして候補を増やす
         )
         
         print(f"生成された候補数: {len(results)}\n")
