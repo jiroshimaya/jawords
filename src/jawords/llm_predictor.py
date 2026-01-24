@@ -1,7 +1,5 @@
 """LLM-based text prediction and vowel matching utilities."""
 
-import logging
-import os
 import re
 from dataclasses import dataclass
 
@@ -10,14 +8,6 @@ import jamorasep
 import pyopenjtalk
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
-
-# ロガーの設定
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s.%(msecs)03d [%(levelname)s] %(message)s',
-    datefmt='%H:%M:%S'
-)
-logger = logging.getLogger(__name__)
 
 # fugashiのtaggerをグローバルに1回だけ初期化（高速化のため）
 _fugashi_tagger = None
@@ -44,18 +34,14 @@ def text_to_kana(text: str) -> str:
     if not text:
         return ""
     
-    logger.debug(f"text_to_kana start: {text[:20]}...")
-    
     # 英数字が含まれているかチェック
     has_alphanumeric = bool(re.search(r'[a-zA-Z0-9]', text))
     
     if has_alphanumeric:
         # 英数字が含まれる場合はpyopenjtalkを使用
-        logger.debug(f"  using pyopenjtalk (contains alphanumeric)")
         kana = pyopenjtalk.g2p(text, kana=True)
     else:
         # 日本語のみの場合はfugashiを使用（高速）
-        logger.debug(f"  using fugashi (Japanese only)")
         tagger = _get_fugashi_tagger()
         kana_parts = []
         for word in tagger(text):
@@ -68,10 +54,7 @@ def text_to_kana(text: str) -> str:
                 kana_parts.append(word.surface)
         kana = ''.join(kana_parts)
     
-    logger.debug(f"  kana conversion done: {kana}")
-    
     # カタカナとひらがなのみを残す（記号や空白を除去）
-    logger.debug(f"  filtering characters...")
     result = []
     for char in kana:
         # カタカナ（U+30A1-U+30F6）、ひらがな（U+3041-U+3096）、長音記号（U+30FC）のみを残す
@@ -79,9 +62,7 @@ def text_to_kana(text: str) -> str:
         if ('\u30A1' <= char <= '\u30F6') or ('\u3041' <= char <= '\u3096') or char == '\u30FC':
             result.append(char)
     
-    result_str = ''.join(result)
-    logger.debug(f"text_to_kana end: {text[:20]}... -> {result_str}")
-    return result_str
+    return ''.join(result)
 
 
 def kana_to_vowels(kana: str) -> str:
@@ -258,15 +239,12 @@ def beam_search_vowel_matching(
             device = "cpu"
     
     # モデルとトークナイザーの読み込み
-    logger.info(f"[1/4] Loading tokenizer: {model_name}...")
+    print(f"Loading model: {model_name}...")
     tokenizer = AutoTokenizer.from_pretrained(model_name)
-    logger.info(f"[2/4] Loading model: {model_name}... (this may take a while)")
     model = AutoModelForCausalLM.from_pretrained(model_name)
-    logger.info(f"[3/4] Moving model to {device}...")
     model.to(device)
-    logger.info(f"[4/4] Setting model to eval mode...")
     model.eval()
-    logger.info("✓ Model loaded successfully!\n")
+    print("Model loaded successfully!")
     
     # 初期候補
     initial_kana = text_to_kana(initial_text)
@@ -290,17 +268,13 @@ def beam_search_vowel_matching(
         if not beams:
             break
         
-        logger.info(f"Step {step+1}/{max_length}: {len(beams)} beams, {len(completed)} completed")
-        
         # 完了した候補が十分にある場合は早期終了
         if len(completed) >= beam_width * 2:
-            logger.info(f"Early termination: {len(completed)} candidates completed")
             break
         
         all_candidates = []
         
         for beam_idx, beam in enumerate(beams):
-            logger.debug(f"  Beam {beam_idx+1}/{len(beams)}: processing...")
             # 残りの母音がない場合は完了
             if not beam.remaining_vowels:
                 completed.append(beam)
@@ -308,7 +282,6 @@ def beam_search_vowel_matching(
             
             # 現在のテキストから次のトークンを予測
             # contextとbeam.textを結合してLLMに入力
-            logger.debug(f"  Tokenizing input...")
             input_text = context + beam.text
             if not input_text:
                 # 完全に空の場合はBOSトークンを使用
@@ -316,7 +289,6 @@ def beam_search_vowel_matching(
             else:
                 inputs = tokenizer(input_text, return_tensors="pt").to(device)
             
-            logger.debug(f"  Running model inference...")
             with torch.no_grad():
                 outputs = model(**inputs)
                 next_token_logits = outputs.logits[0, -1, :]
@@ -325,15 +297,12 @@ def beam_search_vowel_matching(
                 # 候補数を制限して計算量を削減
                 k = min(max_candidates_per_beam, len(log_probs))
                 top_log_probs, top_indices = torch.topk(log_probs, k=k)
-            logger.debug(f"  Model inference done. Checking {k} candidates...")
             
             # 母音が一致する候補を収集
             vowel_matched_candidates = []
             
             # 各候補トークンについて母音パターンをチェック
             for token_idx, (log_prob, token_idx_tensor) in enumerate(zip(top_log_probs, top_indices)):
-                if token_idx % 10 == 0:
-                    logger.debug(f"    Checking token {token_idx+1}/{k}...")
                 token_id = token_idx_tensor.item()
                 token_text = tokenizer.decode([token_id])
                 
@@ -377,9 +346,6 @@ def beam_search_vowel_matching(
             
             # この時点で母音が一致する候補のみが vowel_matched_candidates に含まれる
             all_candidates.extend(vowel_matched_candidates)
-            logger.debug(f"  Beam {beam_idx+1} done: found {len(vowel_matched_candidates)} matching candidates")
-        
-        logger.info(f"  Total candidates found: {len(all_candidates)}")
         
         # スコアの高い順にソートしてbeam_width個を保持
         # 注意: ここで各ビームから母音が一致する候補を収集し、
@@ -389,7 +355,6 @@ def beam_search_vowel_matching(
             beams = all_candidates[:beam_width]
         else:
             # 候補が見つからなかった場合は終了（これ以上進めない）
-            logger.warning(f"Step {step}: No matching candidates found. Terminating search.")
             break
     
     # 完了した候補とビームに残っている候補を統合
