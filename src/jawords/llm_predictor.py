@@ -327,13 +327,21 @@ def beam_search_vowel_matching(
                     new_vowels = kana_to_vowels(new_kana)
                     vowel_cache[new_text] = new_vowels
                 
-                # 初期テキストの母音を除いた新規生成部分の母音
-                generated_vowels = new_vowels[len(initial_vowels):]
+                # beam.textの母音を取得
+                if beam.text in vowel_cache:
+                    beam_vowels = vowel_cache[beam.text]
+                else:
+                    beam_kana = text_to_kana(beam.text)
+                    beam_vowels = kana_to_vowels(beam_kana)
+                    vowel_cache[beam.text] = beam_vowels
+                
+                # 今回追加したトークンによる新規母音（beam.textからの差分）
+                added_vowels = new_vowels[len(beam_vowels):]
                 
                 # 目標母音パターン（残り部分）の接頭辞と一致するかチェック
-                if beam.remaining_vowels.startswith(generated_vowels):
+                if beam.remaining_vowels.startswith(added_vowels):
                     # 残りの母音を計算
-                    new_remaining = beam.remaining_vowels[len(generated_vowels):]
+                    new_remaining = beam.remaining_vowels[len(added_vowels):]
                     
                     # 新しい候補を追加
                     new_score = beam.score + log_prob.item()
