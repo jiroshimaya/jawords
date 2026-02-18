@@ -128,7 +128,8 @@ def get_next_word_predictions(
     model.eval()
     
     # 入力をトークン化
-    inputs = tokenizer(context, return_tensors="pt").to(device)
+    inputs = tokenizer(context, return_tensors="pt")
+    inputs = {k: v.to(device) for k, v in inputs.items()}
     
     # 次のトークンの確率分布を取得
     with torch.no_grad():
@@ -212,6 +213,8 @@ def beam_search_vowel_matching(
     initial_text: str = "",
     context: str = "",
     max_candidates_per_beam: int = 200,  # 各ビームで探索する候補数を制限
+    tokenizer = None,  # カスタムトークナイザーを指定可能
+    model = None,  # カスタムモデルを指定可能
 ) -> list[BeamCandidate]:
     """
     ビームサーチで母音パターンに一致する文章の候補を生成する関数
@@ -220,11 +223,13 @@ def beam_search_vowel_matching(
         target_vowels: 目標とする母音パターン
         beam_width: ビーム幅（保持する候補数）
         max_length: 生成する最大文字数
-        model_name: 使用するHugging Faceモデル名
+        model_name: 使用するHugging Faceモデル名（tokenizer/modelが未指定の場合に使用）
         device: 実行デバイス（None の場合は自動検出）
         initial_text: 初期テキスト（出力の一部として母音パターンにカウントされる）
         context: 文脈テキスト（出力には含まれず、母音パターンにもカウントされない）
         max_candidates_per_beam: 各ビームで探索するトークン候補数
+        tokenizer: カスタムトークナイザー（Noneの場合はAutoTokenizerで読み込む）
+        model: カスタムモデル（Noneの場合はAutoModelForCausalLMで読み込む）
         
     Returns:
         スコアの高い順に並んだ候補のリスト
@@ -239,12 +244,20 @@ def beam_search_vowel_matching(
             device = "cpu"
     
     # モデルとトークナイザーの読み込み
-    print(f"Loading model: {model_name}...")
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
-    model = AutoModelForCausalLM.from_pretrained(model_name)
-    model.to(device)
-    model.eval()
-    print("Model loaded successfully!")
+    if tokenizer is None or model is None:
+        print(f"Loading model: {model_name}...")
+        if tokenizer is None:
+            tokenizer = AutoTokenizer.from_pretrained(model_name)
+        if model is None:
+            model = AutoModelForCausalLM.from_pretrained(model_name)
+            model.to(device)
+            model.eval()
+        print("Model loaded successfully!")
+    else:
+        print("Using provided model and tokenizer...")
+        # 既にロード済みのモデルを使用
+        model.to(device)
+        model.eval()
     
     # 初期候補
     initial_kana = text_to_kana(initial_text)
@@ -285,9 +298,12 @@ def beam_search_vowel_matching(
             input_text = context + beam.text
             if not input_text:
                 # 完全に空の場合はBOSトークンを使用
-                inputs = tokenizer("", return_tensors="pt").to(device)
+                inputs = tokenizer("", return_tensors="pt")
             else:
-                inputs = tokenizer(input_text, return_tensors="pt").to(device)
+                inputs = tokenizer(input_text, return_tensors="pt")
+            
+            # デバイスに転送
+            inputs = {k: v.to(device) for k, v in inputs.items()}
             
             with torch.no_grad():
                 outputs = model(**inputs)

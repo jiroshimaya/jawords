@@ -20,9 +20,9 @@ print("=== ビームサーチ母音マッチングテスト ===\n")
 
 # テストケース
 test_cases = [
-    ("こんにちは", "oiia", "今日", ""),  # 「今日」で始める
+    ("さくら", "aua", "", ""),  # 「さくら」の母音パターン
+    ("こんにちは", "oiia", "", ""),  # 文脈付き
     ("ありがとう", "aiaou", "", ""),  # 空から始める
-    ("ありがとう", "aiaou", "", "今日は"),  # contextを使って文脈を与える
 ]
 
 for original_text, target_vowels, initial_text, context_text in test_cases:

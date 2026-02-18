@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from jawords.llm_predictor import generate_and_display_vowel_matched_text
+from jawords.llm_predictor import beam_search_vowel_matching
 
 
 def parse_args() -> argparse.Namespace:
@@ -64,7 +64,7 @@ def main() -> int:
     args = parse_args()
     
     try:
-        generate_and_display_vowel_matched_text(
+        beam_search_vowel_matching(
             target=args.target,
             beam_width=args.beam_width,
             max_length=args.max_length,
